@@ -9,11 +9,11 @@
 
 /// @brief 树节点结构体，用于内存中表示目录/文件树
 struct TreeNode {
-    std::wstring name;          ///< 文件/目录名（不含路径）
-    fs::path relativePath;      ///< 相对于根目录的路径（用于 HTML 中的链接）
-    fs::path fullPath;          ///< 完整物理路径（用于计算大小）
-    bool isDir;                 ///< 是否为目录
-    uintmax_t size;             ///< 大小（字节），目录包含所有子项总和
+    std::wstring name;              ///< 文件/目录名（不含路径）
+    fs::path relativePath;          ///< 相对于根目录的路径（用于 HTML 中的链接）
+    fs::path fullPath;              ///< 完整物理路径（用于计算大小）
+    bool isDir = false;             ///< 是否为目录
+    uintmax_t size = 0;             ///< 大小（字节），目录包含所有子项总和
     std::vector<TreeNode> children; ///< 子节点列表
 };
 
@@ -108,7 +108,7 @@ uintmax_t BuildTreeRecursive(const fs::path& currentPath, const fs::path& rootPa
 /// @param isRoot 是否为根节点（首行特殊处理）
 void RenderTextRecursive(const TreeNode& node, const std::wstring& prefix, MultiWriter& writer, bool isRoot) {
     // 树状图绘制使用的符号（Unicode 风格）
-    static const std::wstring U_FOLDER = L"\\";      // 目录标识
+    static const std::wstring U_FOLDER = L"/";      // 目录标识
     static const std::wstring U_BRANCH = L"├── ";   // 分支节点
     static const std::wstring U_LAST = L"└── ";     // 最后一个子节点
     static const std::wstring U_SPACE = L"    ";    // 空白填充
@@ -765,11 +765,7 @@ void GenerateTree(
 
             // 安全地转换为 std::tm（本地时间）
             std::tm tm{};
-#if defined(_MSC_VER) || defined(_WIN32)
-            localtime_s(&tm, &time_t_now);  // Windows 安全函数
-#else
-            localtime_r(&time_t_now, &tm);  // POSIX
-#endif
+            localtime_s(&tm, &time_t_now);
 
             std::wstringstream wss;
             wss << L"tree_" << std::put_time(&tm, L"%Y%m%d_%H%M%S");
@@ -803,9 +799,7 @@ void GenerateTree(
                 writer.setClipboard(*clipboardBuffer);
             }
 
-#ifdef _WIN32
             writer.setLineEndingToCRLF();
-#endif
 
             RenderTextRecursive(root, L"", writer, true);
         }

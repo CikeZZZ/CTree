@@ -52,8 +52,10 @@ void TreeIgnore::add_rule(std::wstring raw) {
     bool onlyDir = false;
     if (!raw.empty() && raw.back() == L'\\') {
         onlyDir = true;
-        raw.pop_back(); // 去掉末尾的 \
-                            if (raw.empty()) return; // 如果只剩一个反斜杠，无效规则
+        raw.pop_back(); /*去掉末尾的 \*/ 
+        if (raw.empty()) 
+            return; 
+        // 如果只剩一个反斜杠，无效规则
     }
 
     // 判断规则中是否包含路径分隔符（即是否是子路径）
@@ -145,13 +147,29 @@ bool TreeIgnore::should_ignore(const fs::path& fullPath, bool isDirectory) const
     return false;
 }
 
-/// @brief 获取全局忽略文件的路径（位于用户家目录下）
-/// @return 完整路径，如 C:\Users\YourName\.treeignore
+/// @brief 获取全局配置文件目录下的忽略文件路径
+/// @return 完整路径：C:\Users\Cike\AppData\Roaming\CikeZZZ\CTree\.treeignore
 fs::path get_global_ignore_path() {
-    wchar_t path[MAX_PATH];
-    // 获取用户配置目录（CSIDL_PROFILE ≈ %USERPROFILE%）
-    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PROFILE, NULL, 0, path)))
-        return fs::path(path) / IGNORE_FILENAME; // IGNORE_FILENAME 应为 L".treeignore"
+    wchar_t szPath[MAX_PATH];
+
+    // 获取 AppData\Roaming 目录 (CSIDL_APPDATA)
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, szPath))) {
+        // 构建完整的目标文件夹路径
+        fs::path configDir = fs::path(szPath) / PARENT_MENU_NAME / MENU_TREE_KEY;
+
+        // 自动创建缺失的中间目录
+        std::error_code ec;
+        if (!fs::exists(configDir)) {
+            fs::create_directories(configDir, ec);
+        }
+
+        // 如果创建失败或路径非法，ec 会包含错误码，这里可以根据需要处理
+        if (!ec) {
+            return configDir / IGNORE_FILENAME; // IGNORE_FILENAME 为 L".treeignore"
+        }
+    }
+
+    // 如果获取失败，返回空路径
     return {};
 }
 
