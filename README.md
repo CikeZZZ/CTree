@@ -303,5 +303,4 @@ MIT 许可证 — 个人与商业用途均免费。
 > Want JSON/YAML output? PowerShell alias? HTML with collapsible nodes?  
 > Open an issue or PR — let’s make CTree even more powerful!  
 > 💬 **欢迎贡献！**  
-> 希望支持 JSON/YAML 格式输出？PowerShell 别名？带折叠节点的 HTML 格式？  
-> 欢迎提交 Issue 或 Pull Request，一起让 CTree 变得更强大！
+
