@@ -213,6 +213,5 @@ MIT License — free for personal and commercial use.
 > 💬 **欢迎贡献！**  
 > 希望支持 JSON/YAML？PowerShell 别名？可折叠 HTML？  
 > 欢迎提交 Issue 或 PR，一起让 CTree 更强大！
-```
 
 ---
